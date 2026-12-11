@@ -28,9 +28,9 @@ internal class Program
         var chatClient = client.GetChatClient(model);  // produces the OpenAI SDK's own ChatClient, not an IChatClient yet
 
         await SimpleAgentCall(chatClient);
-        //await AgentWithToolCall(chatClient);
-        //await AgentWithSessionCall(chatClient);
-        //await AgentWorkflowCall(chatClient);
+        // await AgentWithToolCall(chatClient);
+        // await AgentWithSessionCall(chatClient);
+        // await AgentWorkflowCall(chatClient);
         // await AgentWithHarnessCall(chatClient);
 
 
@@ -143,7 +143,7 @@ internal class Program
         Console.WriteLine();
     }
 
-    // Cutome executor:
+    // Custom executor:
     class ReverseTextExecutor() : Executor<string, string>("ReverseTextExecutor")
     {
         public override ValueTask<string> HandleAsync(string message, IWorkflowContext context, CancellationToken cancellationToken = default)
