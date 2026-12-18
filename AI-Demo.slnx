@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AI-MAF-Agents/MAF-Agents.csproj" />
+  <Project Path="Semantic-Kernel/Semantic-Kernel.csproj" />
+</Solution>

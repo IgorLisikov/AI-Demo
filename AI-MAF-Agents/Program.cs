@@ -10,7 +10,6 @@ internal class Program
 {
     private static async Task Main()
     {
-        Console.WriteLine(Directory.GetCurrentDirectory());
         DotNetEnv.Env.Load();
 
         string apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY")
