@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
     <PackageReference Include="DotNetEnv" Version="3.2.0" />
     <PackageReference Include="Microsoft.Agents.AI" Version="1.29.0" />
     <PackageReference Include="Microsoft.Agents.AI.Harness" Version="1.29.0" />

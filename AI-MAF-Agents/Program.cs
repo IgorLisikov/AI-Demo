@@ -1,6 +1,7 @@
 using Microsoft.Agents.AI;
 using Microsoft.Agents.AI.Workflows;
 using Microsoft.Extensions.AI;
+using Azure.AI.OpenAI;
 using OpenAI;
 using OpenAI.Chat;
 using System.ClientModel;
@@ -20,9 +21,13 @@ internal class Program
             ?? throw new ArgumentException("OPENAI_MODEL is not set in .env");
 
         // Connect via OpenAIClient:
-        var client = new OpenAIClient(  // builds the provider connection. Endpoint is the only thing that differs between OpenAI and OpenRouter.
-            new ApiKeyCredential(apiKey),
-            new OpenAIClientOptions { Endpoint = new Uri(baseUrl) });
+        //var client = new OpenAIClient(  // builds the provider connection. Endpoint is the only thing that differs between OpenAI and OpenRouter.
+        //    new ApiKeyCredential(apiKey),
+        //    new OpenAIClientOptions { Endpoint = new Uri(baseUrl) });
+
+        var client = new AzureOpenAIClient(
+            new Uri(baseUrl),
+            new ApiKeyCredential(apiKey));
 
         var chatClient = client.GetChatClient(model);  // produces the OpenAI SDK's own ChatClient, not an IChatClient yet
 
