@@ -1,6 +1,16 @@
 <Solution>
-  <Project Path="AI-MAF-Agents/MAF-Agents.csproj" />
-  <Project Path="IChatClient/IChatClient.csproj" />
-  <Project Path="Semantic-Kernel-Agents/Semantic-Kernel-Agents.csproj" Id="5959c78f-9c44-4563-b0b7-b955eb0f2fef" />
-  <Project Path="Semantic-Kernel/Semantic-Kernel.csproj" />
+  <Folder Name="/MAF/">
+    <Project Path="MAF/AI-MAF-Agents/MAF-Agents.csproj" />
+  </Folder>
+  <Folder Name="/Microsoft.AI/">
+    <Project Path="Microsoft.AI/IChatClient/IChatClient.csproj" />
+  </Folder>
+  <Folder Name="/OpenAI/">
+    <Project Path="OpenAI/ChatClient/ChatClient.csproj" />
+    <Project Path="OpenAI/ResponsesClient/ResponsesClient.csproj" />
+  </Folder>
+  <Folder Name="/SemanticKernel/">
+    <Project Path="SemanticKernel/Semantic-Kernel-Agents/Semantic-Kernel-Agents.csproj" />
+    <Project Path="SemanticKernel/Semantic-Kernel/Semantic-Kernel.csproj" />
+  </Folder>
 </Solution>
