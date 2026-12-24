@@ -1,4 +1,5 @@
 ﻿using Microsoft.SemanticKernel;
+using Microsoft.SemanticKernel.ChatCompletion;
 using System.ComponentModel;
 
 internal class Program
@@ -30,11 +31,12 @@ internal class Program
 
         var kernel = builder.Build();
 
-        await SimpleLLMCall(kernel);
+        //await SimpleLLMCall(kernel);
         //await PromptFunctionCall(kernel);
         //await PromptFunctionCallViaPlugin(kernel);
         //await NativeFunctionCallViaPlugin(kernel);
         //await NativeFunctionCallViaPlugin2(kernel);
+        await CallWithHistory(kernel);
     }
 
     private static async Task SimpleLLMCall(Kernel kernel)
@@ -142,4 +144,30 @@ internal class Program
     [Description("Get the weather for a given location.")]
     static string GetWeather([Description("The location to get the weather for.")] string location)
         => $"The weather in {location} is cloudy with a high of 15°C.";
+
+
+
+    private static async Task CallWithHistory(Kernel kernel)
+    {
+        Console.WriteLine("CallWithHistory");
+
+        IChatCompletionService chatService =
+            kernel.GetRequiredService<IChatCompletionService>();
+
+        ChatHistory chatHistory = new(
+            systemMessage: "You are a friendly assistant. Keep your answers brief.");
+
+        chatHistory.AddUserMessage("My name is Alice and I love hiking.");
+        ChatMessageContent firstResponse =
+            await chatService.GetChatMessageContentAsync(chatHistory);
+        chatHistory.Add(firstResponse);
+        Console.WriteLine(firstResponse.Content);
+
+        chatHistory.AddUserMessage("What do you remember about me?");
+        ChatMessageContent secondResponse =
+            await chatService.GetChatMessageContentAsync(chatHistory);
+        chatHistory.Add(secondResponse);
+        Console.WriteLine(secondResponse.Content);
+        Console.WriteLine();
+    }
 }
