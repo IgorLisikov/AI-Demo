@@ -31,10 +31,10 @@ internal class Program
 
         var chatClient = client.GetChatClient(model);  // produces the OpenAI SDK's own ChatClient, not an IChatClient yet
 
-        await SimpleAgentCall(chatClient);
+        //await SimpleAgentCall(chatClient);
         // await AgentWithToolCall(chatClient);
         // await AgentWithSessionCall(chatClient);
-        // await AgentWorkflowCall(chatClient);
+        await WorkflowCall(chatClient);
         // await AgentWithHarnessCall(chatClient);
 
 
@@ -106,21 +106,18 @@ internal class Program
         Console.WriteLine();
     }
 
-
-    private static async Task AgentWorkflowCall(ChatClient chatClient)
+    // Workflow with 3 executors:
+    private static async Task WorkflowCall(ChatClient chatClient)
     {
         // Workflow:
-        // Step 1: Convert text to uppercase
-        // Step 2: Reverse the string and yield output
+        // Step 1: Summarize the text
+        // Step 2: Convert text to uppercase
+        // Step 3: Reverse the string and yield output
 
-        Console.WriteLine("AgentWorkflowCall");
+        Console.WriteLine("WorkflowCall");
 
-        AIAgent agent = chatClient
-            .AsIChatClient()
-            .AsAIAgent(
-                instructions: "You are a helpful assistant. Keep answers short.",
-                name: "WorkflowAgent",
-                tools: [AIFunctionFactory.Create(GetWeather)]);
+        // LLm executor:
+        LlmExecutor summarize = new(chatClient.AsIChatClient());
 
         // Function bound as an executor:
         Func<string, string> uppercaseFunc = s => s.ToUpperInvariant();
@@ -130,12 +127,18 @@ internal class Program
         ReverseTextExecutor reverse = new();
 
         // Build the workflow:
-        var workflow = new WorkflowBuilder(uppercase)
+        var workflow = new WorkflowBuilder(summarize)
+            .AddEdge(summarize, uppercase)
             .AddEdge(uppercase, reverse)
             .WithOutputFrom(reverse)
             .Build();
 
-        await using Run run = await InProcessExecution.RunAsync(workflow, "Hello, World!");
+        string text = "The first programmable, general-purpose electronic computer, ENIAC, was completed in 1945 in the United States." +
+            "Developed by John Mauchly and J. Presper Eckert, it weighed approximately 30 tons and occupied an entire room." +
+            "ENIAC performed thousands of calculations per second, revolutionizing computing and laying the foundation for" +
+            "modern computer technology worldwide.";
+
+        await using Run run = await InProcessExecution.RunAsync(workflow, text);
         foreach (WorkflowEvent evt in run.NewEvents)
         {
             if (evt is ExecutorCompletedEvent executorComplete)
@@ -147,10 +150,30 @@ internal class Program
         Console.WriteLine();
     }
 
-    // Custom executor:
+    // Custom executor that uses LLM call:
+    class LlmExecutor(IChatClient chatClient) : Executor<string, string>("LlmExecutor")
+    {
+        public override async ValueTask<string> HandleAsync(
+            string message,
+            IWorkflowContext context,
+            CancellationToken cancellationToken = default)
+        {
+            ChatResponse response = await chatClient.GetResponseAsync(
+                "Summarize text into few words using no more than 10 tokens: " + message,
+                new ChatOptions { MaxOutputTokens = 10 },
+                cancellationToken: cancellationToken);
+
+            return response.Text;
+        }
+    }
+
+    // Custom executor that does not use LLM call:
     class ReverseTextExecutor() : Executor<string, string>("ReverseTextExecutor")
     {
-        public override ValueTask<string> HandleAsync(string message, IWorkflowContext context, CancellationToken cancellationToken = default)
+        public override ValueTask<string> HandleAsync(
+            string message,
+            IWorkflowContext context,
+            CancellationToken cancellationToken = default)
         {
             return ValueTask.FromResult(string.Concat(message.Reverse()));
         }
