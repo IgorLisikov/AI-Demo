@@ -2,10 +2,12 @@ using Microsoft.Agents.AI;
 using Microsoft.Agents.AI.Workflows;
 using Microsoft.Extensions.AI;
 using Azure.AI.OpenAI;
-using OpenAI;
 using OpenAI.Chat;
 using System.ClientModel;
 using System.ComponentModel;
+
+
+// Microsoft.Agents.AI AIAgent is used here to perform agentic LLM calls.
 
 internal class Program
 {
@@ -31,10 +33,10 @@ internal class Program
 
         var chatClient = client.GetChatClient(model);  // produces the OpenAI SDK's own ChatClient, not an IChatClient yet
 
-        //await SimpleAgentCall(chatClient);
+        await SimpleAgentCall(chatClient);
         // await AgentWithToolCall(chatClient);
         // await AgentWithSessionCall(chatClient);
-        await WorkflowCall(chatClient);
+        // await WorkflowCall(chatClient);
         // await AgentWithHarnessCall(chatClient);
 
 

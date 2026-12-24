@@ -2,6 +2,9 @@
 using Microsoft.SemanticKernel.ChatCompletion;
 using System.ComponentModel;
 
+
+// Microsoft.SemanticKernel Kernel and IChatCompletionService are used here to perform LLM calls.
+
 internal class Program
 {
     private static async Task Main()
@@ -31,12 +34,12 @@ internal class Program
 
         var kernel = builder.Build();
 
-        //await SimpleLLMCall(kernel);
-        //await PromptFunctionCall(kernel);
-        //await PromptFunctionCallViaPlugin(kernel);
-        //await NativeFunctionCallViaPlugin(kernel);
-        //await NativeFunctionCallViaPlugin2(kernel);
-        await CallWithHistory(kernel);
+        await SimpleLLMCall(kernel);
+        // await PromptFunctionCall(kernel);
+        // await PromptFunctionCallViaPlugin(kernel);
+        // await NativeFunctionCallViaPlugin(kernel);
+        // await NativeFunctionCallViaPlugin2(kernel);
+        // await CallWithHistory(kernel);
     }
 
     private static async Task SimpleLLMCall(Kernel kernel)
